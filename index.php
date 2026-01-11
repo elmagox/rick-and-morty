@@ -61,15 +61,15 @@ $characterManager = $controller->getCharacterManager();
         }
     </script>
 </head>
-<body class="min-h-screen bg-background font-sans">
-    <div class="min-h-screen bg-background">
+<body class="min-h-screen font-sans">
+    <div class="min-h-screen">
         <div class="grid md:grid-cols-[360px_1fr]">
                     <div class="border-r border-border flex flex-col">
                         <div class="p-4">
                             <h1 class="text-xl font-bold text-foreground mb-4">Rick and Morty list</h1>
                         </div>
                         <div class="p-4">
-                            <form method="GET" action="" class="flex items-center gap-3">
+                            <form method="GET" action="" class="flex items-center gap-3 bg-gray-100 rounded-xl">
                                 <div class="flex-1 flex items-center gap-3 px-4 py-3">
                                     <svg class="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -101,6 +101,7 @@ $characterManager = $controller->getCharacterManager();
                                 <?php if ($characterFilter !== 'all'): ?><input type="hidden" name="character_filter" value="<?= htmlspecialchars($characterFilter) ?>"><?php endif; ?>
                             </form>
                         </div>
+                        <?php if ($hasFilters): ?>
                         <div class="px-4 pb-2 flex items-center justify-between">
                             <span class="text-blue-600 font-medium text-sm"><?= $resultsCount ?> Result<?= $resultsCount !== 1 ? 's' : '' ?></span>
                             <?php if ($activeFiltersCount > 0): ?>
@@ -109,21 +110,22 @@ $characterManager = $controller->getCharacterManager();
                                 </span>
                             <?php endif; ?>
                         </div>
+                        <?php endif; ?>
                         <div id="filtersContainer" class="px-4 pb-4 hidden">
                             <div class="bg-card rounded-2xl border border-border p-6 space-y-6 shadow-sm overflow-hidden">
                                 <div class="space-y-3">
                                     <h3 class="text-lg font-medium text-foreground">Character</h3>
                                     <div class="flex gap-2 flex-wrap">
                                         <a href="?<?= http_build_query(array_merge($_GET, ['character_filter' => 'all'])) ?>" 
-                                           class="flex-1 min-w-0 px-4 py-4 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= $characterFilter === 'all' ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
+                                           class="flex-1 min-w-0 pt-4 pb-4 px-2 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= $characterFilter === 'all' ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
                                             All
                                         </a>
                                         <a href="?<?= http_build_query(array_merge($_GET, ['character_filter' => 'starred'])) ?>" 
-                                           class="flex-1 min-w-0 px-4 py-4 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= $characterFilter === 'starred' ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
+                                           class="flex-1 min-w-0 pt-4 pb-4 px-2 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= $characterFilter === 'starred' ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
                                             Starred
                                         </a>
                                         <a href="?<?= http_build_query(array_merge($_GET, ['character_filter' => 'others'])) ?>" 
-                                           class="flex-1 min-w-0 px-4 py-4 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= $characterFilter === 'others' ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
+                                           class="flex-1 min-w-0 pt-4 pb-4 px-2 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= $characterFilter === 'others' ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
                                             Others
                                         </a>
                                     </div>
@@ -133,15 +135,15 @@ $characterManager = $controller->getCharacterManager();
                                     <h3 class="text-lg font-medium text-foreground">Specie</h3>
                                     <div class="flex gap-2 flex-wrap">
                                         <a href="?<?= http_build_query(array_merge($_GET, ['species' => ''])) ?>" 
-                                           class="flex-1 min-w-0 px-4 py-4 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= !$species ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
+                                           class="flex-1 min-w-0 pt-4 pb-4 px-2 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= !$species ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
                                             All
                                         </a>
                                         <a href="?<?= http_build_query(array_merge($_GET, ['species' => 'Human'])) ?>" 
-                                           class="flex-1 min-w-0 px-4 py-4 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= $species === 'Human' ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
+                                           class="flex-1 min-w-0 pt-4 pb-4 px-2 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= $species === 'Human' ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
                                             Human
                                         </a>
                                         <a href="?<?= http_build_query(array_merge($_GET, ['species' => 'Alien'])) ?>" 
-                                           class="flex-1 min-w-0 px-4 py-4 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= $species === 'Alien' ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
+                                           class="flex-1 min-w-0 pt-4 pb-4 px-2 rounded-xl text-base font-medium transition-all duration-200 text-center whitespace-nowrap <?= $species === 'Alien' ? 'bg-secondary text-secondary-foreground' : 'bg-card border border-border text-foreground hover:bg-muted' ?>">
                                             Alien
                                         </a>
                                     </div>
@@ -160,7 +162,7 @@ $characterManager = $controller->getCharacterManager();
                             </div>
                         </div>
 
-                        <div id="charactersList" class="px-4 pb-4 max-h-[500px] overflow-y-auto" data-page="1" data-loading="false">
+                        <div id="charactersList" class="px-4 pb-4 max-h-screen overflow-y-auto" data-page="1" data-loading="false">
                             <?php if (!empty($separated['starred'])): ?>
                                 <div class="mb-4">
                                     <p class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2 px-1">
@@ -254,7 +256,6 @@ $characterManager = $controller->getCharacterManager();
                             <?php endif; ?>
                         </div>
                     </div>
-
                     <div class="bg-card">
                         <?php if ($selectedCharacter): ?>
                             <div class="p-8">
@@ -297,8 +298,6 @@ $characterManager = $controller->getCharacterManager();
                     </div>
                 </div>
             </div>
-        </div>
-
     <script>
         const filterToggle = document.getElementById('filterToggle');
         const filtersContainer = document.getElementById('filtersContainer');
