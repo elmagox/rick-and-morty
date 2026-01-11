@@ -56,14 +56,16 @@ class CharacterController {
     
     /**
      * Gets characters based on search parameters
-     * Can fetch all pages or just the first page
+     * Can fetch all pages or just a specific page
      * Filters deleted characters and separates starred/others
      * 
      * @param array $params Search parameters
      * @param bool $getAll If true, fetches all pages of results
+     * @param bool $hasFilters If true, indicates that filters are applied
+     * @param int $page Page number (only used when $getAll is false)
      * @return array Array with 'all', 'filtered', 'starred', 'others', and 'info'
      */
-    public function getCharacters(array $params, bool $getAll = false): array {
+    public function getCharacters(array $params, bool $getAll = false, bool $hasFilters = false, int $page = 1): array {
         if ($params['search'] || $params['status'] || $params['species'] || $params['gender'] || $getAll) {
             if ($getAll) {
                 $result = $this->api->getAllCharacters(
@@ -78,11 +80,11 @@ class CharacterController {
                     $params['status'],
                     $params['species'],
                     $params['gender'],
-                    1
+                    $page
                 );
             }
         } else {
-            $result = $this->api->searchCharacters('', '', '', '', 1);
+            $result = $this->api->searchCharacters('', '', '', '', $page);
         }
         
         $allCharacters = $this->characterManager->filterDeleted($result['results'] ?? []);

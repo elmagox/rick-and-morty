@@ -15,7 +15,7 @@ $characterFilter = $params['character_filter'];
 $selectedId = $params['selected_id'];
 
 $hasFilters = !empty($params['search']) || !empty($params['status']) || !empty($params['species']) || !empty($params['gender']);
-$charactersData = $controller->getCharacters($params, $hasFilters);
+$charactersData = $controller->getCharacters($params, false, $hasFilters, 1);
 $allCharacters = $charactersData['all'];
 $characters = $charactersData['filtered'];
 $separated = [
@@ -203,19 +203,15 @@ $characterManager = $controller->getCharacterManager();
                             <?php if (!empty($characters)): ?>
                                 <div id="charactersSection">
                                     <p class="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2 px-1">
-                                        Characters (<span id="charactersCount"><?= count($characters) ?></span>)
+                                        Characters (<span id="charactersCount"><?= isset($charactersData['info']['count']) ? $charactersData['info']['count'] : count($characters) ?></span>)
                                     </p>
                                     <div id="charactersContainer" class="space-y-1">
                                         <?php 
-                                        $displayedCount = 0;
-                                        $initialLoad = 50;
                                         foreach ($characters as $index => $char): 
                                             if ($characterFilter === 'starred' || !$characterManager->isStarred($char['id'])):
-                                                $displayedCount++;
-                                                $isHidden = $displayedCount > $initialLoad ? 'hidden' : '';
                                         ?>
                                                 <a href="?<?= http_build_query(array_merge($_GET, ['id' => $char['id']])) ?>" 
-                                                   class="character-item flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all duration-200 <?= $selectedCharacter && $selectedCharacter['id'] === $char['id'] ? 'bg-secondary' : 'hover:bg-muted' ?> <?= $isHidden ?>"
+                                                   class="character-item flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all duration-200 <?= $selectedCharacter && $selectedCharacter['id'] === $char['id'] ? 'bg-secondary' : 'hover:bg-muted' ?>"
                                                    data-char-id="<?= $char['id'] ?>">
                                                     <img src="<?= htmlspecialchars($char['image']) ?>" 
                                                          alt="<?= htmlspecialchars($char['name']) ?>" 
@@ -245,7 +241,7 @@ $characterManager = $controller->getCharacterManager();
                                         endforeach; 
                                         ?>
                                     </div>
-                                    <div id="loadMoreIndicator" class="text-center py-4 <?= $displayedCount <= $initialLoad ? 'hidden' : '' ?>">
+                                    <div id="loadMoreIndicator" class="text-center py-4 hidden">
                                         <div class="inline-block animate-spin rounded-full h-6 w-6 border-2 border-muted-foreground border-t-transparent"></div>
                                     </div>
                                 </div>
@@ -324,19 +320,13 @@ $characterManager = $controller->getCharacterManager();
         const charactersList = document.getElementById('charactersList');
         const charactersContainer = document.getElementById('charactersContainer');
         const loadMoreIndicator = document.getElementById('loadMoreIndicator');
-        let currentVisible = 50;
-        const loadBatch = 50;
+        let currentPage = 1;
         let isLoading = false;
+        let hasMorePages = <?= (isset($charactersData['info']['next']) && $charactersData['info']['next'] !== null) ? 'true' : 'false' ?>;
 
         if (charactersList && charactersContainer) {
-            const allCharacterItems = charactersContainer.querySelectorAll('.character-item');
-            const totalCharacters = allCharacterItems.length;
-
             function loadMoreCharacters() {
-                if (isLoading || currentVisible >= totalCharacters) {
-                    if (loadMoreIndicator) {
-                        loadMoreIndicator.classList.add('hidden');
-                    }
+                if (isLoading || !hasMorePages) {
                     return;
                 }
 
@@ -345,20 +335,36 @@ $characterManager = $controller->getCharacterManager();
                     loadMoreIndicator.classList.remove('hidden');
                 }
 
-                setTimeout(() => {
-                    const endIndex = Math.min(currentVisible + loadBatch, totalCharacters);
-                    for (let i = currentVisible; i < endIndex; i++) {
-                        if (allCharacterItems[i]) {
-                            allCharacterItems[i].classList.remove('hidden');
+                currentPage++;
+                const urlParams = new URLSearchParams(window.location.search);
+                urlParams.set('page', currentPage);
+                
+                fetch('load-characters.php?' + urlParams.toString())
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.html) {
+                            const tempDiv = document.createElement('div');
+                            tempDiv.innerHTML = data.html;
+                            const newItems = tempDiv.querySelectorAll('.character-item');
+                            newItems.forEach(item => {
+                                charactersContainer.appendChild(item);
+                            });
                         }
-                    }
-                    currentVisible = endIndex;
-                    isLoading = false;
-
-                    if (currentVisible >= totalCharacters && loadMoreIndicator) {
-                        loadMoreIndicator.classList.add('hidden');
-                    }
-                }, 300);
+                        hasMorePages = data.hasNext;
+                        isLoading = false;
+                        
+                        if (!hasMorePages && loadMoreIndicator) {
+                            loadMoreIndicator.classList.add('hidden');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading characters:', error);
+                        isLoading = false;
+                        currentPage--; // Revert page on error
+                        if (loadMoreIndicator) {
+                            loadMoreIndicator.classList.add('hidden');
+                        }
+                    });
             }
 
             charactersList.addEventListener('scroll', function() {
@@ -370,10 +376,6 @@ $characterManager = $controller->getCharacterManager();
                     loadMoreCharacters();
                 }
             });
-
-            if (currentVisible >= totalCharacters && loadMoreIndicator) {
-                loadMoreIndicator.classList.add('hidden');
-            }
         }
     </script>
 </body>
